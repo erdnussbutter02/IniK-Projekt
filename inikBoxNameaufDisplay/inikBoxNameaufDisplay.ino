@@ -77,7 +77,22 @@ void loop() {
   // schwarzer Taster: schneller blinken, interval wird kleiner
   // roter Taster:     langsamer blinken, interval wird groesser
   // Denk an eine Untergrenze und eine Obergrenze.
-  //
+static unsigned long letzteSchwarz = 0;
+static unsigned long letzteRot = 0;
+
+if (digitalRead(PIN_SCHW) == LOW && currentMillis - letzteSchwarz >= 200) {
+  letzteSchwarz = currentMillis;
+  if (interval > 100) {
+    interval -= 50;
+  }
+}
+
+if (digitalRead(PIN_ROT) == LOW && currentMillis - letzteRot >= 200) {
+  letzteRot = currentMillis;
+  if (interval < 1000) {
+    interval += 50;
+  }
+}
   // Zusatz: Am langsamen Ende soll das Blinken ganz aufhoeren,
   // und der schwarze Taster soll es wieder starten.
 
