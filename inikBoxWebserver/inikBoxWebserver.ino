@@ -123,6 +123,8 @@ void sendeSeite() {
   seite += "<meta http-equiv='refresh' content='10'>";   // alle 10 s neu laden
   seite += "<title>IniK-Box</title></head><body>";
   seite += "<h1>Meine IniK-Box</h1>";
+  seite += "<p><a href='/weiter'>Weiter</a></p>";
+  seite += "<p><a href='/menueNull'>Zurück zum Start</a></p>";
   seite += "<p>Temperatur: " + String(temperatur, 1) + " &deg;C</p>";
   // AUFGABE (Stelle 3 von 3): je eine Zeile fuer Luftfeuchte und Luftdruck ergaenzen
   seite += "<p>Luftfeuchtigkeit: " + String(feuchte, 1) + " %</p>";
@@ -137,6 +139,18 @@ void sendeSeite() {
     seite += "<p> Die Luftfeuchtigkeit ist zu hoch! </p>";
   }
   server.send(200, "text/html", seite);
+}
+
+void weiter() {
+  menuIndex = (menuIndex + 1) % 3;
+  server.sendHeader("Location", "/");
+  server.send(303);
+}
+
+void menueNull() {
+ menuIndex = 0;
+ server.sendHeader("Location", "/");
+ server.send(303);
 }
 
 //Zeige das aktuelle menue im seriellen Monitor
@@ -184,6 +198,8 @@ void setup() {
 
   // ---------- Webserver starten ----------
   server.on("/", sendeSeite);   // Adresse "/" -> Funktion sendeSeite
+  server.on("/weiter", weiter);
+  server.on("/menueNull", menueNull);
   server.begin();
 
   messen();
