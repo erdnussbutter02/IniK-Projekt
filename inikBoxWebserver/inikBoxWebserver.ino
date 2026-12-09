@@ -57,6 +57,14 @@ float druck      = 0;        // Hektopascal                  - noch nicht gemess
 unsigned long letzteMessung = 0;
 const unsigned long MESS_ABSTAND = 2000;   // alle 2 Sekunden messen
 
+//Anschluss der Taster
+const int TASTER_SCHWARZ = 5;   // weiter
+const int TASTER_ROT     = 4;   // zurueck
+
+//Variablen für das Wechseln des Menüs
+int menuIndex   = 0;
+int letzterIndex = -1;
+
 // ---------- Eingabe ----------
 void messen() {
   temperatur = bmp.readTemperature();
@@ -71,22 +79,28 @@ void messen() {
 }
 
 // ---------- Ausgabe 1: Display ----------
-void zeigeAufDisplay() {
+void zeigeAufDisplay(int i) {
   display.clearBuffer();
+
+  if (i == 0){
   display.setFont(u8g2_font_6x10_tf);
   display.setCursor(0, 10);
   display.print(temperatur, 2);
   display.print(" C");
-
+  }
   // AUFGABE (Stelle 2 von 3): Luftfeuchte in Zeile 2 (y = 21) und Luftdruck in Zeile 3
   // (y = 32) anzeigen - nach demselben Muster wie die Temperatur.
-  display.setCursor(2, 21);
+  if (i == 1){
+  display.setCursor(0, 21);
   display.print(feuchte, 2);
   display.print(" %");
+  }
 
-  display.setCursor(3, 32);
+  if (i == 2){
+  display.setCursor(0, 32);
   display.print(druck, 2);
   display.print(" hp");
+  }
 
 
 
@@ -113,9 +127,22 @@ void sendeSeite() {
   // AUFGABE (Stelle 3 von 3): je eine Zeile fuer Luftfeuchte und Luftdruck ergaenzen
   seite += "<p>Luftfeuchtigkeit: " + String(feuchte, 1) + " %</p>";
   seite += "<p>Luftdruck: " + String(druck, 1) + " hp</p>";
+  if (feuchte <= 30) {
+    seite += "<p> Die Luftfeuchtigkeit ist zu niedrig! </p>";
+  }
+  if (feuchte <= 30) {
+    seite += "<p> Die Luftfeuchtigkeit ist zu niedrig! </p>";
+  }
+  if (feuchte >= 60) {
+    seite += "<p> Die Luftfeuchtigkeit ist zu hoch! </p>";
+  }
   server.send(200, "text/html", seite);
 }
 
+//Zeige das aktuelle menue im seriellen Monitor
+void zeigeWert(int i) {
+  Serial.println(i);
+}
 void setup() {
   Serial.begin(115200);
   Wire.begin(8, 10);
@@ -160,7 +187,11 @@ void setup() {
   server.begin();
 
   messen();
-  zeigeAufDisplay();
+  zeigeAufDisplay(0);
+
+  //set up für das Wechseln des menü
+  pinMode(TASTER_SCHWARZ, INPUT_PULLUP);
+  pinMode(TASTER_ROT, INPUT_PULLUP);
 }
 
 void loop() {
@@ -169,6 +200,30 @@ void loop() {
   if (millis() - letzteMessung >= MESS_ABSTAND) {
     letzteMessung = millis();
     messen();
-    zeigeAufDisplay();
   }
-}
+
+    if (digitalRead(TASTER_SCHWARZ) == LOW) {
+    menuIndex = (menuIndex + 1) % 3;
+    delay(200);
+  }
+  if (digitalRead(TASTER_ROT) == LOW) {
+    menuIndex = 0;
+    delay(200);
+  }
+  if (menuIndex != letzterIndex) {
+    zeigeAufDisplay(menuIndex);
+    letzterIndex = menuIndex;
+  }
+  if (menuIndex == letzterIndex) {
+    zeigeAufDisplay(menuIndex);
+  }
+
+   
+  }
+
+
+
+
+
+
+
